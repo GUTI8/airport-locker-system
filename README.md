@@ -1,4 +1,5 @@
 # Airport Locker System
+![CI](https://github.com/GUTI8/airport-locker-system/actions/workflows/ci.yml/badge.svg)
 
 A self-service luggage locker system for airports and other busy travel hubs.
 Passengers rent and re-open lockers on a touch-screen kiosk; 
