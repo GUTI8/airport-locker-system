@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/LockerSystem.Api/LockerSystem.Api.csproj" />
+    <Project Path="src/LockerSystem.Application/LockerSystem.Application.csproj" />
+    <Project Path="src/LockerSystem.Domain/LockerSystem.Domain.csproj" />
+    <Project Path="src/LockerSystem.Infrastructure/LockerSystem.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/LockerSystem.Domain.Tests/LockerSystem.Domain.Tests.csproj" />
+  </Folder>
+</Solution>

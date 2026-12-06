@@ -1,0 +1,6 @@
+@LockerSystem.Api_HostAddress = http://localhost:5005
+
+GET {{LockerSystem.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
