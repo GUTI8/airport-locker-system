@@ -1,6 +1,8 @@
 using LockerSystem.Domain.Lockers;
 using LockerSystem.Domain.Pricing;
 using LockerSystem.Domain.Rentals;
+using LockerSystem.Domain.Security;
+using LockerSystem.Domain.Tests.Fakes;
 
 namespace LockerSystem.Domain.Tests.Rentals;
 
@@ -12,6 +14,10 @@ public class RentalTests
     // 9:00 am on 7 Dec 2026, Adelaide time (+10:30)
     private static readonly DateTimeOffset Start =
         new(2026, 12, 7, 9, 0, 0, TimeSpan.FromHours(10.5));
+    
+    private static readonly FakePinHasher Hasher = new();
+    private static readonly Pin CorrectPin = new("482913");
+    private static readonly Pin WrongPin = new("111111");
 
     [Fact]
     public void A_new_rental_is_active_and_has_the_upfront_payment()
@@ -28,8 +34,7 @@ public class RentalTests
     [InlineData(-16)]
     public void The_upfront_payment_must_be_more_than_zero(int payment)
     {
-        Assert.Throws<ArgumentOutOfRangeException>(
-            () => new Rental(214, LockerSize.Medium, Start, payment));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new Rental(214, LockerSize.Medium, Start, payment, "380034"));
     }
 
     [Fact]
@@ -113,6 +118,110 @@ public class RentalTests
         Assert.True(rental.IsActive);                                          // still renting
         Assert.Equal(32m, rental.AmountOwed(Start.AddDays(6), Calculator));   // day 6: owes 2 more days
     }
+    
+    [Fact]
+    public void A_rental_needs_a_pin_hash()
+    {
+        Assert.Throws<ArgumentException>(
+            () => new Rental(214, LockerSize.Medium, Start, 16m, pinHash: ""));
+    }
+
+    [Fact]
+    public void The_correct_pin_is_accepted()
+    {
+        var rental = CreateMediumRental();
+
+        Assert.Equal(PinCheckResult.Correct, rental.CheckPin(CorrectPin, Hasher));
+    }
+
+    [Fact]
+    public void A_wrong_pin_uses_up_one_attempt()
+    {
+        var rental = CreateMediumRental();
+
+        var result = rental.CheckPin(WrongPin, Hasher);
+
+        Assert.Equal(PinCheckResult.Wrong, result);
+        Assert.Equal(2, rental.PinAttemptsLeft);
+    }
+
+    [Fact]
+    public void Three_wrong_pins_block_the_rental()
+    {
+        var rental = CreateMediumRental();
+
+        rental.CheckPin(WrongPin, Hasher);
+        rental.CheckPin(WrongPin, Hasher);
+        var third = rental.CheckPin(WrongPin, Hasher);
+
+        Assert.Equal(PinCheckResult.Blocked, third);
+        Assert.True(rental.IsPinBlocked);
+    }
+
+    [Fact]
+    public void A_blocked_rental_refuses_even_the_correct_pin()
+    {
+        var rental = CreateBlockedRental();
+
+        Assert.Equal(PinCheckResult.Blocked, rental.CheckPin(CorrectPin, Hasher));
+    }
+
+    [Fact]
+    public void A_correct_pin_clears_earlier_wrong_attempts()
+    {
+        var rental = CreateMediumRental();
+        rental.CheckPin(WrongPin, Hasher);
+        rental.CheckPin(WrongPin, Hasher);
+
+        rental.CheckPin(CorrectPin, Hasher);
+
+        Assert.Equal(3, rental.PinAttemptsLeft);
+    }
+
+    [Fact]
+    public void Staff_reset_removes_the_block()
+    {
+        var rental = CreateBlockedRental();
+
+        rental.ResetPinBlock();
+
+        Assert.False(rental.IsPinBlocked);
+    }
+    // After_a_staff_reset_the_correct_pin_works_again: 3 wrong PINs, staff reset the block,
+    // then the customer types the correct PIN. What should CheckPin return?
+    //
+    // How to approach it:
+    // Start from the CreateBlockedRental() helper, which already gives you a rental after 3 wrong PINs.
+    //     Call the staff reset method.
+    //     Check the PIN with CorrectPin.
+    //     Fail on purpose first: expect PinCheckResult.Blocked, run it, and see it go red.
+    // Then change it to the answer you think is right and see it go green.
+    [Fact]
+    public void After_a_staff_reset_the_correct_pin_works_again()
+    {
+        var rental = CreateBlockedRental();
+        rental.ResetPinBlock();
+        
+        var result = rental.CheckPin(CorrectPin, Hasher);
+        
+        Assert.Equal(PinCheckResult.Correct, result);
+        Assert.Equal(Rental.MaxPinAttempts, rental.PinAttemptsLeft);
+    }
+
+    private static Rental CreateBlockedRental()
+    {
+        var rental = CreateMediumRental();
+        for (var i = 0; i < Rental.MaxPinAttempts; i++)
+        {
+            rental.CheckPin(WrongPin, Hasher);
+        }
+        return rental;
+    }
+    
+    // private static Rental CreateMediumRental() =>
+    //     new(lockerNumber: 214, LockerSize.Medium, Start, upfrontPayment: 16m);
+    
     private static Rental CreateMediumRental() =>
-        new(lockerNumber: 214, LockerSize.Medium, Start, upfrontPayment: 16m);
+        new(lockerNumber: 214, LockerSize.Medium, Start, upfrontPayment: 16m,
+            pinHash: Hasher.Hash(CorrectPin));
 }

@@ -1,5 +1,6 @@
 using LockerSystem.Domain.Lockers;
 using LockerSystem.Domain.Pricing;
+using LockerSystem.Domain.Security;
 
 namespace LockerSystem.Domain.Rentals;
 
@@ -8,7 +9,7 @@ namespace LockerSystem.Domain.Rentals;
 /// </summary>
 public sealed class Rental
 {
-    public Rental(int lockerNumber, LockerSize size, DateTimeOffset startedAt, decimal upfrontPayment)
+    public Rental(int lockerNumber, LockerSize size, DateTimeOffset startedAt, decimal upfrontPayment, string pinHash)
     {
         if (lockerNumber <= 0)
         {
@@ -21,12 +22,18 @@ public sealed class Rental
             throw new ArgumentOutOfRangeException(
                 nameof(upfrontPayment), "The first day must be paid up front.");
         }
+        
+        if (string.IsNullOrWhiteSpace(pinHash))
+        {
+            throw new ArgumentException("A rental needs a PIN hash.", nameof(pinHash));
+        }
 
         Id = Guid.NewGuid();
         LockerNumber = lockerNumber;
         Size = size;
         StartedAt = startedAt;
         AmountPaid = upfrontPayment;
+        PinHash = pinHash;
     }
 
     public Guid Id { get; }
@@ -37,6 +44,14 @@ public sealed class Rental
     public DateTimeOffset? EndedAt { get; private set; }
 
     public bool IsActive => EndedAt is null;
+    
+    public const int MaxPinAttempts = 3;
+
+    public string PinHash { get; }
+    public int FailedPinAttempts { get; private set; }
+
+    public bool IsPinBlocked => FailedPinAttempts >= MaxPinAttempts;
+    public int PinAttemptsLeft => Math.Max(0, MaxPinAttempts - FailedPinAttempts);
 
     /// <summary>How long the bag has been stored, up to the given moment.</summary>
     public TimeSpan StoredFor(DateTimeOffset now)
@@ -81,6 +96,35 @@ public sealed class Rental
         }
 
         EndedAt = now;
+    }
+    
+    /// <summary>
+    /// Checks the PIN typed at the kiosk. 3 wrong tries block the rental until staff reset it.
+    /// </summary>
+    public PinCheckResult CheckPin(Pin pin, IPinHasher hasher)
+    {
+        EnsureActive();
+
+        if (IsPinBlocked)
+        {
+            return PinCheckResult.Blocked;   // even the correct PIN is refused now
+        }
+
+        if (hasher.Verify(pin, PinHash))
+        {
+            FailedPinAttempts = 0;           // a correct PIN clears earlier mistakes
+            return PinCheckResult.Correct;
+        }
+
+        FailedPinAttempts++;
+        return IsPinBlocked ? PinCheckResult.Blocked : PinCheckResult.Wrong;
+    }
+
+    /// <summary>Staff pressed "Reset PIN block" in the admin area.</summary>
+    public void ResetPinBlock()
+    {
+        EnsureActive();
+        FailedPinAttempts = 0;
     }
 
     private void EnsureActive()
