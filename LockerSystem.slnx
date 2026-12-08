@@ -7,5 +7,6 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/LockerSystem.Domain.Tests/LockerSystem.Domain.Tests.csproj" />
+    <Project Path="tests/LockerSystem.Infrastructure.Tests/LockerSystem.Infrastructure.Tests.csproj" />
   </Folder>
 </Solution>
