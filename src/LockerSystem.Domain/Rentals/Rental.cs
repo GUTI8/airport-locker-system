@@ -31,9 +31,16 @@ public sealed class Rental
         Id = Guid.NewGuid();
         LockerNumber = lockerNumber;
         Size = size;
-        StartedAt = startedAt;
+        StartedAt = startedAt.ToUniversalTime();
         AmountPaid = upfrontPayment;
         PinHash = pinHash;
+    }
+    
+    // Used only by EF Core when loading a rental from the database.
+    // EF fills in the real values straight after.
+    private Rental()
+    {
+        PinHash = null!;
     }
 
     public Guid Id { get; }
@@ -52,7 +59,7 @@ public sealed class Rental
 
     public bool IsPinBlocked => FailedPinAttempts >= MaxPinAttempts;
     public int PinAttemptsLeft => Math.Max(0, MaxPinAttempts - FailedPinAttempts);
-
+     
     /// <summary>How long the bag has been stored, up to the given moment.</summary>
     public TimeSpan StoredFor(DateTimeOffset now)
     {
@@ -95,7 +102,7 @@ public sealed class Rental
                 $"Rental for locker {LockerNumber} still owes {owed:C}. Pay before finishing.");
         }
 
-        EndedAt = now;
+        EndedAt = now.ToUniversalTime();
     }
     
     /// <summary>
