@@ -1,0 +1,20 @@
+services:
+  db:
+    image: postgres:17                # official PostgreSQL 17 image
+    container_name: locker-db
+    environment:
+      POSTGRES_USER: locker
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}   # read from the .env file
+      POSTGRES_DB: lockersystem
+    ports:
+      - "5432:5432"                   # your Mac's port : the container's port
+    volumes:
+      - locker-db-data:/var/lib/postgresql/data   # keep data OUTSIDE the container
+    healthcheck:                      # lets Docker tell when the database is ready
+      test: ["CMD-SHELL", "pg_isready -U locker -d lockersystem"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  locker-db-data:                     # the named volume (the storage unit)
