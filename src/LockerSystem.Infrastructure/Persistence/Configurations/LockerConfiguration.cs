@@ -1,6 +1,7 @@
 using LockerSystem.Domain.Lockers;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using LockerSystem.Infrastructure.Persistence.Seed;
 
 namespace LockerSystem.Infrastructure.Persistence.Configurations;
 
@@ -20,5 +21,8 @@ public sealed class LockerConfiguration : IEntityTypeConfiguration<Locker>
 
         // Worked out from Status, so it's not a column.
         builder.Ignore(l => l.IsAvailable);
+        
+        // The physical wall: loaded by the first migration.
+        builder.HasData(LockerWallSeed.Lockers());
     }
 }
