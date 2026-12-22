@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 using LockerSystem.Application.Rentals;
 using LockerSystem.Domain.Pricing;
 using LockerSystem.Infrastructure;
+using LockerSystem.Api.Errors;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -23,30 +24,53 @@ builder.Services.AddScoped<RentLockerHandler>();
 // Unchanging, shared services: SINGLETON
 builder.Services.AddSingleton(TimeProvider.System);
 
+// Error handling: standard ProblemDetails answers
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+
 var gracePeriod = builder.Configuration.GetValue("Pricing:GracePeriod", TimeSpan.FromHours(1));
 builder.Services.AddSingleton(new ChargeCalculator(PriceList.Default, gracePeriod));
 
 // Controllers, with enums sent as text ("Small") instead of numbers (0)
 builder.Services.AddControllers()
     .AddJsonOptions(options =>
-        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false)));
 
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
 // =====================================================================
-// 2. PIPELINE: what every request passes through, IN ORDER (#4, step 3.4)
+// 2. PIPELINE: what every request passes through, IN ORDER (#4)
 // =====================================================================
+
+app.UseExceptionHandler(); // 1st: outermost, so it catches errors from everything inside
+
+/*app.Use(async (context, next) =>
+{
+    Console.WriteLine("A: before");
+    await next();                      // pass the request further in
+    Console.WriteLine("A: after");
+});
+
+app.Use(async (context, next) =>
+{
+    Console.WriteLine("B: before");
+    await next();
+    Console.WriteLine("B: after");
+});*/
+
 
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
 
-app.UseHttpsRedirection();
-app.UseAuthorization();
-app.MapControllers();
+app.UseHttpsRedirection();        // 2nd: send plain-http requests to https
+app.UseAuthorization();           // 3rd: (Phase 7 adds UseAuthentication just BEFORE this)
+app.MapControllers();             // finally: your controllers
 
 app.Run();
 
+// Lets the test project start this app (WebApplicationFactory<Program>).
+public partial class Program;

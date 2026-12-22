@@ -20,3 +20,20 @@ Content-Type: application/json
   "size": "Small",
   "pin": "12ab"
 }
+
+### 4. Forget the size
+POST {{host}}/api/rentals
+Content-Type: application/json
+
+{
+  "pin": "482913"
+}
+
+### 5. Rent an Oversize locker (send 9 times: the 9th has none left)
+POST {{host}}/api/rentals
+Content-Type: application/json
+
+{
+  "size": "Oversize",
+  "pin": "482913"
+}
