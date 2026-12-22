@@ -1,6 +1,22 @@
-@LockerSystem.Api_HostAddress = http://localhost:5005
+@host = http://localhost:5005
 
-GET {{LockerSystem.Api_HostAddress}}/weatherforecast/
-Accept: application/json
+### 1. How many lockers of each size are free?
+GET {{host}}/api/lockers/availability
 
-###
+### 2. Rent a Small locker
+POST {{host}}/api/rentals
+Content-Type: application/json
+
+{
+  "size": "Small",
+  "pin": "482913"
+}
+
+### 3. Try an invalid PIN (what happens?)
+POST {{host}}/api/rentals
+Content-Type: application/json
+
+{
+  "size": "Small",
+  "pin": "12ab"
+}
