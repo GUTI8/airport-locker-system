@@ -27,7 +27,9 @@ public sealed class GlobalExceptionHandler : IExceptionHandler
         {
             NoLockerAvailableException => (StatusCodes.Status409Conflict, "No locker available"),
             NoActiveRentalException => (StatusCodes.Status404NotFound, "No active rental"),
-            _ => (StatusCodes.Status500InternalServerError, "Something went wrong")
+            BalanceOwingException => (StatusCodes.Status409Conflict, "Balance owing"),
+            _ => (StatusCodes.Status500InternalServerError, "Something went wrong"),
+            
         };
 
         if (status == StatusCodes.Status500InternalServerError)

@@ -55,3 +55,21 @@ Content-Type: application/json
   "lockerNumber": 203,
   "pin": "111111"
 }
+
+### 8. Pay what's owed (the server decides the amount)
+POST {{host}}/api/rentals/pay
+Content-Type: application/json
+
+{
+  "lockerNumber": 203,
+  "pin": "482913"
+}
+
+### 9. I'm finished
+POST {{host}}/api/rentals/finish
+Content-Type: application/json
+
+{
+  "lockerNumber": 203,
+  "pin": "482913"
+}
