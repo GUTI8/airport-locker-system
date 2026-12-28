@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using LockerSystem.Application.Rentals;
 using LockerSystem.Domain.Lockers;
 using Microsoft.AspNetCore.Mvc;
+using Asp.Versioning;
 
 namespace LockerSystem.Api.Controllers;
 
@@ -29,7 +30,8 @@ public sealed record ReopenLockerResponse(int LockerNumber, decimal AmountOwed);
 public sealed record PayBalanceResponse(int LockerNumber, decimal AmountPaid, decimal TotalPaid);
 
 [ApiController]
-[Route("api/rentals")]
+[ApiVersion(1.0)]
+[Route("api/v{version:apiVersion}/rentals")]
 public sealed class RentalsController : ControllerBase
 {
     private readonly RentLockerHandler _rentLocker;
@@ -49,7 +51,7 @@ public sealed class RentalsController : ControllerBase
         _finishRental = finishRental;
     }
 
-    /// <summary>Rent a locker. POST /api/rentals</summary>
+    /// <summary>Rent a locker. POST /api/v1/rentals</summary>
     [HttpPost]
     public async Task<ActionResult<RentLockerResponse>> Rent(
         RentLockerRequest request, CancellationToken cancellationToken)
@@ -61,7 +63,7 @@ public sealed class RentalsController : ControllerBase
             result.LockerNumber, result.Size, result.AmountCharged, result.PaidUntil));
     }
 
-    /// <summary>Screens R1 + R2: check the PIN, show what's owed. POST /api/rentals/reopen</summary>
+    /// <summary>Screens R1 + R2: check the PIN, show what's owed. POST /api/v1/rentals/reopen</summary>
     [HttpPost("reopen")]
     public async Task<ActionResult<ReopenLockerResponse>> Reopen(
         LockerPinRequest request, CancellationToken cancellationToken)
@@ -74,7 +76,7 @@ public sealed class RentalsController : ControllerBase
             : Denied(result.Status, result.AttemptsLeft);
     }
 
-    /// <summary>Screen R3: pay everything owed. POST /api/rentals/pay</summary>
+    /// <summary>Screen R3: pay everything owed. POST /api/v1/rentals/pay</summary>
     [HttpPost("pay")]
     public async Task<ActionResult<PayBalanceResponse>> Pay(
         LockerPinRequest request, CancellationToken cancellationToken)
@@ -87,7 +89,7 @@ public sealed class RentalsController : ControllerBase
             : Denied(result.Status, result.AttemptsLeft);
     }
 
-    /// <summary>Screen R4, "I'm finished": end the rental. POST /api/rentals/finish</summary>
+    /// <summary>Screen R4, "I'm finished": end the rental. POST /api/v1/rentals/finish</summary>
     [HttpPost("finish")]
     public async Task<IActionResult> Finish(
         LockerPinRequest request, CancellationToken cancellationToken)

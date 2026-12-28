@@ -13,7 +13,7 @@ public class RentalsApiTests : IClassFixture<LockerApiFactory>
     [Fact]
     public async Task Renting_returns_201_and_a_small_locker_number()
     {
-        var response = await _client.PostAsJsonAsync("/api/rentals",
+        var response = await _client.PostAsJsonAsync("/api/v1/rentals",
             new { size = "Small", pin = "482913" });
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
@@ -25,7 +25,7 @@ public class RentalsApiTests : IClassFixture<LockerApiFactory>
     [Fact]
     public async Task An_invalid_pin_returns_400_problem_details()
     {
-        var response = await _client.PostAsJsonAsync("/api/rentals",
+        var response = await _client.PostAsJsonAsync("/api/v1/rentals",
             new { size = "Small", pin = "12ab" });
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
@@ -35,7 +35,7 @@ public class RentalsApiTests : IClassFixture<LockerApiFactory>
     [Fact]
     public async Task A_missing_size_returns_400_instead_of_renting_a_small_locker()
     {
-        var response = await _client.PostAsJsonAsync("/api/rentals", new { pin = "482913" });
+        var response = await _client.PostAsJsonAsync("/api/v1/rentals", new { pin = "482913" });
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
@@ -45,12 +45,12 @@ public class RentalsApiTests : IClassFixture<LockerApiFactory>
     {
         for (var i = 0; i < 8; i++)
         {
-            var ok = await _client.PostAsJsonAsync("/api/rentals",
+            var ok = await _client.PostAsJsonAsync("/api/v1/rentals",
                 new { size = "Oversize", pin = "482913" });
             Assert.Equal(HttpStatusCode.Created, ok.StatusCode);
         }
 
-        var ninth = await _client.PostAsJsonAsync("/api/rentals",
+        var ninth = await _client.PostAsJsonAsync("/api/v1/rentals",
             new { size = "Oversize", pin = "482913" });
 
         Assert.Equal(HttpStatusCode.Conflict, ninth.StatusCode);
@@ -61,7 +61,7 @@ public class RentalsApiTests : IClassFixture<LockerApiFactory>
     [Fact]
     public async Task A_size_sent_as_a_number_is_rejected()
     {
-        var response = await _client.PostAsJsonAsync("/api/rentals",
+        var response = await _client.PostAsJsonAsync("/api/v1/rentals",
             new { size = "3", pin = "489822" });
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
