@@ -19,6 +19,7 @@ builder.Services.AddInfrastructure(connectionString);
 
 // Use cases: SCOPED, because they use scoped repositories
 builder.Services.AddScoped<RentLockerHandler>();
+builder.Services.AddScoped<ReopenLockerHandler>();
     //AddScoped<RentLockerHandler>();
 
 // Unchanging, shared services: SINGLETON

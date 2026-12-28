@@ -26,6 +26,7 @@ public sealed class GlobalExceptionHandler : IExceptionHandler
         var (status, title) = exception switch
         {
             NoLockerAvailableException => (StatusCodes.Status409Conflict, "No locker available"),
+            NoActiveRentalException => (StatusCodes.Status404NotFound, "No active rental"),
             _ => (StatusCodes.Status500InternalServerError, "Something went wrong")
         };
 

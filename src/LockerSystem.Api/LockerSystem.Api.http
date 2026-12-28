@@ -37,3 +37,21 @@ Content-Type: application/json
   "size": "Oversize",
   "pin": "482913"
 }
+
+### 6. Re-open with the correct PIN (use the locker number from request 2)
+POST {{host}}/api/rentals/reopen
+Content-Type: application/json
+
+{
+  "lockerNumber": 203,
+  "pin": "482913"
+}
+
+### 7. Re-open with a WRONG PIN (send 3 times and watch the attempts go down)
+POST {{host}}/api/rentals/reopen
+Content-Type: application/json
+
+{
+  "lockerNumber": 203,
+  "pin": "111111"
+}
