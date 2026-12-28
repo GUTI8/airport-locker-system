@@ -58,6 +58,22 @@ public class ReopenApiTests : IClassFixture<LockerApiFactory>
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
+    
+    [Fact]
+    public async Task The_whole_journey_rent_reopen_pay_finish_frees_the_locker()
+    {
+        var locker = await RentSmallLockerAsync();
+
+        var reopen = await ReopenAsync(locker, CorrectPin);
+        var pay = await _client.PostAsJsonAsync("/api/rentals/pay", new { lockerNumber = locker, pin = CorrectPin });
+        var finish = await _client.PostAsJsonAsync("/api/rentals/finish", new { lockerNumber = locker, pin = CorrectPin });
+        var reopenAfterFinish = await ReopenAsync(locker, CorrectPin);
+
+        Assert.Equal(HttpStatusCode.OK, reopen.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, pay.StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, finish.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, reopenAfterFinish.StatusCode);   // no active rental any more
+    }
 
     private async Task<int> RentSmallLockerAsync()
     {

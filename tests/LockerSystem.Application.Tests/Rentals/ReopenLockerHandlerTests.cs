@@ -27,7 +27,8 @@ public class ReopenLockerHandlerTests
         _lockers.Lockers.Add(_locker214);
 
         _handler = new ReopenLockerHandler(
-            _lockers, _rentals, _unitOfWork, _hasher,
+            new RentalAccessChecker(_lockers, _rentals, _hasher),
+            _unitOfWork,
             new ChargeCalculator(PriceList.Default, TimeSpan.FromHours(1)),
             new FixedTimeProvider(Now));
     }
@@ -39,7 +40,7 @@ public class ReopenLockerHandlerTests
 
         var result = await _handler.HandleAsync(new ReopenLockerCommand(214, CorrectPin));
 
-        Assert.Equal(ReopenStatus.PinAccepted, result.Status);
+        Assert.Equal(AccessStatus.Granted, result.Status);
         Assert.Equal(48m, result.AmountOwed);
     }
 
@@ -50,7 +51,7 @@ public class ReopenLockerHandlerTests
 
         var result = await _handler.HandleAsync(new ReopenLockerCommand(214, WrongPin));
 
-        Assert.Equal(ReopenStatus.WrongPin, result.Status);
+        Assert.Equal(AccessStatus.WrongPin, result.Status);
         Assert.Equal(2, result.AttemptsLeft);
         Assert.Equal(1, _unitOfWork.SaveCount);   // the failed attempt is remembered
     }
@@ -64,7 +65,7 @@ public class ReopenLockerHandlerTests
         await _handler.HandleAsync(new ReopenLockerCommand(214, WrongPin));
         var third = await _handler.HandleAsync(new ReopenLockerCommand(214, WrongPin));
 
-        Assert.Equal(ReopenStatus.Blocked, third.Status);
+        Assert.Equal(AccessStatus.Blocked, third.Status);
         Assert.Equal(LockerStatus.Blocked, _locker214.Status);
     }
 
@@ -79,7 +80,7 @@ public class ReopenLockerHandlerTests
 
         var result = await _handler.HandleAsync(new ReopenLockerCommand(214, CorrectPin));
 
-        Assert.Equal(ReopenStatus.Blocked, result.Status);
+        Assert.Equal(AccessStatus.Blocked, result.Status);
     }
 
     [Fact]
@@ -96,7 +97,7 @@ public class ReopenLockerHandlerTests
 
         var result = await _handler.HandleAsync(new ReopenLockerCommand(214, CorrectPin));
 
-        Assert.Equal(ReopenStatus.PinAccepted, result.Status);
+        Assert.Equal(AccessStatus.Granted, result.Status);
         Assert.Equal(0m, result.AmountOwed);
     }
 

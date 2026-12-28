@@ -6,6 +6,14 @@ using LockerSystem.Api.Errors;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Check every DI registration at startup, in ALL environments (not only Development),
+// so a missing or wrongly-scoped service stops the app immediately with a clear message.
+builder.Host.UseDefaultServiceProvider(options =>
+{
+    options.ValidateScopes = true;
+    options.ValidateOnBuild = true;
+});
+
 // =====================================================================
 // 1. SERVICES: register everything in the DI container
 // =====================================================================
@@ -19,7 +27,10 @@ builder.Services.AddInfrastructure(connectionString);
 
 // Use cases: SCOPED, because they use scoped repositories
 builder.Services.AddScoped<RentLockerHandler>();
+builder.Services.AddScoped<RentalAccessChecker>();
 builder.Services.AddScoped<ReopenLockerHandler>();
+builder.Services.AddScoped<PayBalanceHandler>();
+builder.Services.AddScoped<FinishRentalHandler>();
     //AddScoped<RentLockerHandler>();
 
 // Unchanging, shared services: SINGLETON
