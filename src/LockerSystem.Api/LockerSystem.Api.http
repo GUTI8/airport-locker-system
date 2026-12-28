@@ -1,10 +1,10 @@
 @host = http://localhost:5005
 
 ### 1. How many lockers of each size are free?
-GET {{host}}/api/lockers/availability
+GET {{host}}/api/v1/lockers/availability
 
 ### 2. Rent a Small locker
-POST {{host}}/api/rentals
+POST {{host}}/api/v1/rentals
 Content-Type: application/json
 
 {
@@ -13,7 +13,7 @@ Content-Type: application/json
 }
 
 ### 3. Try an invalid PIN (what happens?)
-POST {{host}}/api/rentals
+POST {{host}}/api/v1/rentals
 Content-Type: application/json
 
 {
@@ -22,7 +22,7 @@ Content-Type: application/json
 }
 
 ### 4. Forget the size
-POST {{host}}/api/rentals
+POST {{host}}/api/v1/rentals
 Content-Type: application/json
 
 {
@@ -30,7 +30,7 @@ Content-Type: application/json
 }
 
 ### 5. Rent an Oversize locker (send 9 times: the 9th has none left)
-POST {{host}}/api/rentals
+POST {{host}}/api/v1/rentals
 Content-Type: application/json
 
 {
@@ -39,7 +39,7 @@ Content-Type: application/json
 }
 
 ### 6. Re-open with the correct PIN (use the locker number from request 2)
-POST {{host}}/api/rentals/reopen
+POST {{host}}/api/v1/rentals/reopen
 Content-Type: application/json
 
 {
@@ -48,7 +48,7 @@ Content-Type: application/json
 }
 
 ### 7. Re-open with a WRONG PIN (send 3 times and watch the attempts go down)
-POST {{host}}/api/rentals/reopen
+POST {{host}}/api/v1/rentals/reopen
 Content-Type: application/json
 
 {
@@ -57,7 +57,7 @@ Content-Type: application/json
 }
 
 ### 8. Pay what's owed (the server decides the amount)
-POST {{host}}/api/rentals/pay
+POST {{host}}/api/v1/rentals/pay
 Content-Type: application/json
 
 {
@@ -66,10 +66,13 @@ Content-Type: application/json
 }
 
 ### 9. I'm finished
-POST {{host}}/api/rentals/finish
+POST {{host}}/api/v1/rentals/finish
 Content-Type: application/json
 
 {
   "lockerNumber": 203,
   "pin": "482913"
 }
+
+### 10. Availability, version 2 (one object with a total)
+GET {{host}}/api/v2/lockers/availability

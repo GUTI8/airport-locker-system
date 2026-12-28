@@ -3,6 +3,7 @@ using LockerSystem.Application.Rentals;
 using LockerSystem.Domain.Pricing;
 using LockerSystem.Infrastructure;
 using LockerSystem.Api.Errors;
+using Asp.Versioning;   
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -47,6 +48,15 @@ builder.Services.AddSingleton(new ChargeCalculator(PriceList.Default, gracePerio
 builder.Services.AddControllers()
     .AddJsonOptions(options =>
         options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false)));
+
+// API versioning (#11): the version is part of the URL, e.g. /api/v1/rentals
+builder.Services.AddApiVersioning(options =>
+    {
+        options.DefaultApiVersion = new ApiVersion(1, 0);
+        options.ReportApiVersions = true;   // responses list the versions we support
+        options.ApiVersionReader = new UrlSegmentApiVersionReader();
+    })
+    .AddMvc();
 
 builder.Services.AddOpenApi();
 

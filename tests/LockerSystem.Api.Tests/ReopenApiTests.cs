@@ -65,8 +65,8 @@ public class ReopenApiTests : IClassFixture<LockerApiFactory>
         var locker = await RentSmallLockerAsync();
 
         var reopen = await ReopenAsync(locker, CorrectPin);
-        var pay = await _client.PostAsJsonAsync("/api/rentals/pay", new { lockerNumber = locker, pin = CorrectPin });
-        var finish = await _client.PostAsJsonAsync("/api/rentals/finish", new { lockerNumber = locker, pin = CorrectPin });
+        var pay = await _client.PostAsJsonAsync("/api/v1/rentals/pay", new { lockerNumber = locker, pin = CorrectPin });
+        var finish = await _client.PostAsJsonAsync("/api/v1/rentals/finish", new { lockerNumber = locker, pin = CorrectPin });
         var reopenAfterFinish = await ReopenAsync(locker, CorrectPin);
 
         Assert.Equal(HttpStatusCode.OK, reopen.StatusCode);
@@ -77,12 +77,12 @@ public class ReopenApiTests : IClassFixture<LockerApiFactory>
 
     private async Task<int> RentSmallLockerAsync()
     {
-        var response = await _client.PostAsJsonAsync("/api/rentals",
+        var response = await _client.PostAsJsonAsync("/api/v1/rentals",
             new { size = "Small", pin = CorrectPin });
         var body = await response.Content.ReadFromJsonAsync<JsonElement>();
         return body.GetProperty("lockerNumber").GetInt32();
     }
 
     private Task<HttpResponseMessage> ReopenAsync(int lockerNumber, string pin) =>
-        _client.PostAsJsonAsync("/api/rentals/reopen", new { lockerNumber, pin });
+        _client.PostAsJsonAsync("/api/v1/rentals/reopen", new { lockerNumber, pin });
 }
